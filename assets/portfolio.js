@@ -19,7 +19,7 @@
     { group: 'Unity 패키지 · 라이브러리', items: [{ name: 'Input System', projects: [YR, SL, MG] }, { name: 'TextMeshPro', projects: [SL, MG] },
       { name: 'UniTask', projects: [CY] }, { name: 'Newtonsoft.Json', projects: [CY] }, { name: 'WebSocket (자체 릴레이 서버)', projects: [CY] }] },
     { group: '레벨 제작', items: [{ name: 'ProBuilder', projects: [MG] }, { name: 'LDtk', projects: [CY] }] },
-    { group: '협업', items: [{ name: 'Git · GitHub', projects: [YR, SL, CY, MG] }, { name: 'Notion (팀 노션)', projects: [CY, MG] }] },
+    { group: '협업', items: [{ name: 'Git · GitHub', projects: [YR, SL, CY, MG] }, { name: 'Asana (일정 · 업무 관리)', projects: [CY] }] },
   ];
   const info = { errors: [], sections: [], projects: 0 };
   html.dataset.pfReady = 'no';
