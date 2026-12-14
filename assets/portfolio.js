@@ -13,13 +13,15 @@
   // 한눈에 보기 카드 그림을 프로젝트마다 고름(없으면 첫 기능 그림). 2026-11-25 수강생 요청: You're Right는 정답 클릭 GIF
   const GLANCE_PICK = { '1-3d-project-youre-right': 'images/answer_click.gif' };
   // 다룬 도구(2026-11-25 수강생 요청) — 프로젝트 문서의 "환경" 줄과 본문에 나온 도구만, 어느 프로젝트에서 썼는지와 함께. 고칠 때는 문서에서 근거를 확인하고 바꿀 것
-  const YR = '1-3d-project-youre-right', SL = '2-2d-project-strikers-lite', CY = '3-2d-team-project-cy', MG = '4-minigolf-level-design';
+  const YR = '1-3d-project-youre-right', SL = '2-2d-project-strikers-lite', CY = '3-2d-team-project-cy', MG = '4-minigolf-level-design', XR = '5-xr-project-aeaeng';
   const TOOLS = [
-    { group: '엔진 · 렌더링', items: [{ name: 'Unity 6', projects: [YR, SL, CY, MG] }, { name: 'URP · URP 2D', projects: [YR, SL, CY, MG] }] },
+    { group: '엔진 · 렌더링', items: [{ name: 'Unity 6', projects: [YR, SL, CY, MG, XR] }, { name: 'URP · URP 2D', projects: [YR, SL, CY, MG, XR] }] },
     { group: 'Unity 패키지 · 라이브러리', items: [{ name: 'Input System', projects: [YR, SL, MG] }, { name: 'TextMeshPro', projects: [SL, MG] },
       { name: 'UniTask', projects: [CY] }, { name: 'Newtonsoft.Json', projects: [CY] }, { name: 'WebSocket (자체 릴레이 서버)', projects: [CY] }] },
+    // (2026-12-14 수강생 요청) XR 프로젝트 문서 개요 표의 개발 환경 줄 근거
+    { group: 'XR · VR', items: [{ name: 'XR Interaction Toolkit', projects: [XR] }, { name: 'OpenXR', projects: [XR] }, { name: 'Meta Quest 3S (테스트 기기)', projects: [XR] }] },
     { group: '레벨 제작', items: [{ name: 'ProBuilder', projects: [MG] }, { name: 'LDtk', projects: [CY] }] },
-    { group: '협업', items: [{ name: 'Git · GitHub', projects: [YR, SL, CY, MG] }, { name: 'Asana (일정 · 업무 관리)', projects: [CY] }] },
+    { group: '협업', items: [{ name: 'Git · GitHub', projects: [YR, SL, CY, MG, XR] }, { name: 'Asana (일정 · 업무 관리)', projects: [CY] }] },
   ];
   const info = { errors: [], sections: [], projects: 0 };
   html.dataset.pfReady = 'no';
@@ -109,7 +111,7 @@
     // ① 머리: 왼쪽 이름 · 영문 이름 · 한 줄 정체성 · 연락처, 오른쪽 게임 표지 2×2
     // (2026-11-25 수강생 요청: 첫 화면에서 게임이 바로 보이게)
     //   (2026-11-25 수강생 요청 2) 자기소개는 한 줄 정체성 바로 밑으로, 이메일 · GitHub는 게임 표지 4개 밑으로
-    const heroShots = projects.filter((p) => p.cover).slice(0, 4);
+    const heroShots = projects.filter((p) => p.cover).slice(0, 5);   // (2026-12-14 수강생 요청 B안) 5개면 위 2 · 아래 3(.n5), 4개 이하는 예전처럼 2×2
     const heroBtns = `<div class="btns no-print">${[prof.email && link({ href: `mailto:${prof.email}`, label: esc(prof.email), kind: 'mail', cls: 'btn' }),
       isUrl(prof.github) && btn(prof.github, 'GitHub', 'external'), ...profLinks.map((l) => btn(l.url, esc(l.label), 'external'))].filter(Boolean).join('')}</div>`;
     // 기술 스택 — data의 문장 그대로, 근거 프로젝트 칩은 제목의 " — " 앞까지만
@@ -126,7 +128,7 @@
       ${heroShots.length ? '' : heroBtns}
       ${printUrls([prof.email && [t('page.print-email'), prof.email, `mailto:${prof.email}`, 'mail'], isUrl(prof.github) && ['GitHub', shortUrl(prof.github), prof.github, 'external'],
         ...profLinks.map((l) => [l.label, shortUrl(l.url), l.url, 'external']), [t('page.print-web'), PF.visibleUrl('')]].filter(Boolean))}
-      </div>${heroShots.length ? `<div class="hero-r"><ul class="hero-shots">${heroShots.map((p) => `<li><a href="#p-${esc(p.id)}">
+      </div>${heroShots.length ? `<div class="hero-r"><ul class="hero-shots${heroShots.length === 5 ? ' n5' : ''}">${heroShots.map((p) => `<li><a href="#p-${esc(p.id)}">
         <img src="${esc(PF.srcPath(p.id, p.cover))}" alt="${esc(p.title)} 대표 화면"><span>${esc(String(p.title || '').split(' — ')[0])}</span></a></li>`).join('')}</ul>${heroBtns}</div>` : ''}</div>
     </div></section>`);
 
@@ -180,7 +182,7 @@
           ${isUrl(prof.github) ? `<p>${link({ href: prof.github, label: `<span class="url">${esc(shortUrl(prof.github))}</span>` })}</p>` : ''}
           ${profLinks.map((l) => `<p><span class="k">${esc(l.label)}</span> ${link({ href: l.url, label: `<span class="url">${esc(shortUrl(l.url))}</span>` })}</p>`).join('')}
           <p class="print-only"><span class="url">${esc(PF.visibleUrl(''))}</span></p></div>
-        <div class="ct-lk">${projects.map((p) => `<div><b>${esc(p.title)}</b><span class="row">${projLinks(p)}</span>${(p.links?.extra || []).filter((l) => isUrl(l.url))
+        <div class="ct-lk${projects.length === 5 ? ' n5' : ''}">${projects.map((p) => `<div><b>${esc(p.title)}</b><span class="row">${projLinks(p)}</span>${(p.links?.extra || []).filter((l) => isUrl(l.url))
           .map((l) => `<span class="ex">${esc(l.label)} ${link({ href: l.url, label: `<span class="url">${esc(shortUrl(l.url))}</span>` })}</span>`).join('')}</div>`).join('')}</div>
       </div></div></footer>`);   // 업데이트 날짜는 보이지 않게 지움(2026-11-26 수강생 요청 — 11-25에는 연락처 맨 밑에 두었음)
 
@@ -204,11 +206,15 @@
     const meta = (p.meta || []).map((m) => `<div${String(m.value || '').length > 36 ? ' class="wide"' : ''}><dt>${esc(m.label)}</dt><dd>${keepDates(inline(m.value))}</dd></div>`);
     if (p.team?.role) meta.push(`<div class="wide"><dt>${T('name.role')}</dt><dd>${inline(p.team.role)}</dd></div>`);
     const extra = (p.links?.extra || []).filter((l) => isUrl(l.url));
-    const btns = [btn(PF.projectUrl(p.id), T('name.deck'), 'page', 'btn primary'), btn(PF.docUrl(p.id), T('name.doc'), 'page'),
-      isUrl(p.links?.github) && btn(p.links.github, 'GitHub', 'external'), isUrl(p.links?.video) && btn(p.links.video, T('name.video'), 'external'),
+    // (2026-12-14 수강생 요청) 시연 영상을 맨 앞에 두고 강조색으로 채움(▶). 영상이 없으면 전처럼 슬라이드가 강조 버튼
+    const hasVideo = isUrl(p.links?.video);
+    const btns = [hasVideo && btn(p.links.video, `<span class="play" aria-hidden="true">▶</span>${T('name.video')}`, 'external', 'btn primary video'),
+      btn(PF.projectUrl(p.id), T('name.deck'), 'page', hasVideo ? 'btn' : 'btn primary'), btn(PF.docUrl(p.id), T('name.doc'), 'page'),
+      isUrl(p.links?.github) && btn(p.links.github, 'GitHub', 'external'),
       ...extra.map((l) => btn(l.url, esc(l.label), 'external'))].filter(Boolean);
-    const urls = [[t('name.deck'), PF.visibleUrl(PF.projectUrl(p.id)), PF.projectUrl(p.id), 'page'], [t('name.doc'), PF.visibleUrl(PF.docUrl(p.id)), PF.docUrl(p.id), 'page'],
-      isUrl(p.links?.github) && ['GitHub', shortUrl(p.links.github), p.links.github, 'external'], isUrl(p.links?.video) && [t('name.video'), shortUrl(p.links.video), p.links.video, 'external'],
+    const urls = [hasVideo && [t('name.video'), shortUrl(p.links.video), p.links.video, 'external'],
+      [t('name.deck'), PF.visibleUrl(PF.projectUrl(p.id)), PF.projectUrl(p.id), 'page'], [t('name.doc'), PF.visibleUrl(PF.docUrl(p.id)), PF.docUrl(p.id), 'page'],
+      isUrl(p.links?.github) && ['GitHub', shortUrl(p.links.github), p.links.github, 'external'],
       ...extra.map((l) => [l.label, shortUrl(l.url), l.url, 'external'])].filter(Boolean);
     const cover = p.cover ? `<figure class="cover"><img src="${esc(PF.srcPath(p.id, p.cover))}" alt="${esc(p.title)} 대표 화면"></figure>` : '';
     // (2026-11-25 수강생 요청) 프로젝트 소개와 기능 소개를 한 화면에: 왼쪽 대표 이미지 · 메타 · 개발 의도 · 태그 · 링크, 오른쪽 기능 4줄(작은 화면 · 설명 · 그림 설명 · [슬라이드 열기])

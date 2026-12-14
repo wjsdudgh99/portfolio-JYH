@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-25",
+  "generatedAt": "2026-12-14",
   "profile": {
     "name": "전영호",
     "nameEn": "YeongHo Jeon",
@@ -21,7 +21,8 @@
         { "text": "Raycast·PlayArea로 정답·오답·무반응 3단계 클릭 판정", "project": "1-3d-project-youre-right" },
         { "text": "OnTriggerStay2D와 2초 무적으로 보스 레이저 피격을 1회로 제한", "project": "2-2d-project-strikers-lite" },
         { "text": "AudioSource 5개를 용도별로 나눈 DontDestroyOnLoad 사운드 매니저", "project": "3-2d-team-project-cy" },
-        { "text": "물리 재질 Combine 모드로 튕김 벽·흡수 벽·얼음 바닥 값을 확정 적용", "project": "4-minigolf-level-design" }
+        { "text": "물리 재질 Combine 모드로 튕김 벽·흡수 벽·얼음 바닥 값을 확정 적용", "project": "4-minigolf-level-design" },
+        { "text": "AudioSettings.Reset()으로 Quest에서 끊기던 모기 소리를 다시 살림", "project": "5-xr-project-aeaeng" }
       ]
     },
     {
@@ -30,7 +31,8 @@
         { "text": "4096방향 광선으로 회전 대칭을 판정하는 에디터 검사 도구(StageValidator)", "project": "1-3d-project-youre-right" },
         { "text": "패턴 하나를 코루틴 하나로 만든 보스 공격 패턴 4종", "project": "2-2d-project-strikers-lite" },
         { "text": "호스트 충돌 판정을 vehicle_crash 패킷으로 4명에게 같은 충돌음으로 전파", "project": "3-2d-team-project-cy" },
-        { "text": "linearVelocity를 덮어써 결과가 고정되는 부스터·점프 패드", "project": "4-minigolf-level-design" }
+        { "text": "linearVelocity를 덮어써 결과가 고정되는 부스터·점프 패드", "project": "4-minigolf-level-design" },
+        { "text": "여덟 가지 상태와 0.25초 반응 지연을 둔 모기 상태 기계(Mosquito)", "project": "5-xr-project-aeaeng" }
       ]
     },
     {
@@ -39,9 +41,10 @@
         { "text": "판정 이벤트 구독으로 반짝임·HUD·효과음을 판정 코드와 분리", "project": "1-3d-project-youre-right" },
         { "text": "씬 싱글톤 GameManager로 단계 전환·점수·UI를 한곳에서 관리", "project": "2-2d-project-strikers-lite" },
         { "text": "차량 입력·충돌은 관찰자 패턴, 미니게임·UI는 직접 호출로 나눈 사운드 트리거", "project": "3-2d-team-project-cy" },
-        { "text": "듣는 곳이 하나라 이벤트 대신 싱글톤 직접 호출로 홀 → 매니저 클리어 알림", "project": "4-minigolf-level-design" }
+        { "text": "듣는 곳이 하나라 이벤트 대신 싱글톤 직접 호출로 홀 → 매니저 클리어 알림", "project": "4-minigolf-level-design" },
+        { "text": "판 진행은 \"다 잡혔다\" 이벤트만 받아 튜토리얼과 같은 모기 무리를 함께 씀", "project": "5-xr-project-aeaeng" }
       ]
     }
   ],
-  "projects": ["1-3d-project-youre-right", "2-2d-project-strikers-lite", "3-2d-team-project-cy", "4-minigolf-level-design"]
+  "projects": ["1-3d-project-youre-right", "2-2d-project-strikers-lite", "3-2d-team-project-cy", "4-minigolf-level-design", "5-xr-project-aeaeng"]
 }
