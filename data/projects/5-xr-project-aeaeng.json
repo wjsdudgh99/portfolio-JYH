@@ -7,7 +7,6 @@
   "cover": "images/cover.png",
   "team": {
     "type": "solo",
-    "label": "개인 과제",
     "size": "1인",
     "role": "기획, 구현, 헤드셋 테스트"
   },

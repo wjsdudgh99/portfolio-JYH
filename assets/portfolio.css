@@ -318,6 +318,20 @@ code { font-family: var(--mono); font-size: .88em; background: var(--accent-soft
   .gc-f { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; margin-top: 4px; }
   .gc-f .g-l a { font-size: 13px; }
 }
+@media screen and (min-width: 760px) {   /* (2026-12-14 수강생 요청) 프로젝트 5개도 한 화면에: 요약 카드 한 줄 높이 */
+  .gc-t, .gc-b .g-role { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gc-f { flex-wrap: nowrap; }
+  .gc-ch { flex-wrap: nowrap; min-width: 0; overflow: hidden; }
+  .gc-ch li { flex: 0 0 auto; max-width: 9em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gc-ch li.more { flex: 0 0 auto; }
+  .gc-f .g-l { flex: 0 0 auto; }
+  .gc-b { min-width: 0; gap: 2px; padding: 8px 22px; }
+  .gcards { gap: 8px; }
+  #glance.sec { padding: 24px 0; }
+  #glance .sec-head { margin-bottom: 10px; }
+  .gc-m { padding: 6px; }
+  .gc-m img { max-height: 104px; }
+}
 @media (min-width: 960px) {
   .hero-grid { grid-template-columns: minmax(0, 11fr) minmax(0, 10fr); }
   .hero-grid.noshot { grid-template-columns: 1fr; }
@@ -349,6 +363,7 @@ code { font-family: var(--mono); font-size: .88em; background: var(--accent-soft
 .pp .sec-head { margin-bottom: 6px; }
 .pp .sec-head h2 { margin-top: 6px; font-size: clamp(26px, 3vw, 34px); }
 .pp .tagline { margin: 0 0 20px; font-size: 16px; }
+.pp .ptitle-sub { margin: 0 0 6px; font-size: clamp(17px, 1.8vw, 20px); font-weight: 700; line-height: 1.35; color: var(--accent-ink); letter-spacing: -.01em; }   /* (2026-12-14 수강생 요청 A-1) 제목 " — " 뒤 부제 */
 .pp-g { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
 .pp-l { padding: 16px;background: var(--surface); border: 1px solid var(--line); border-radius: calc(var(--radius) * 1.2); }
 .pp-l .cover { height: 160px; padding: 8px; }
@@ -424,6 +439,8 @@ code { font-family: var(--mono); font-size: .88em; background: var(--accent-soft
   .skill li { font-size: 10pt; }
   .chip { font-size: 8pt; }
   .tagline { margin: -6pt 0 12pt; font-size: 11pt; }
+  .pp .ptitle-sub { margin: -6pt 0 3pt; font-size: 12pt; }
+  .pp .ptitle-sub + .tagline { margin-top: 0; }
   .pi { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 16pt; padding: 0; background: none; border: 0; border-radius: 0; }
   .pi.nocover { grid-template-columns: 1fr; }
   .cover { height: 78mm; background: none; padding: 4pt; }

@@ -119,6 +119,7 @@ code { font-family: var(--mono); font-size: .88em; background: var(--accent-soft
 .doc-intro .eyebrow { width: fit-content; font-size: 13px; font-weight: 800; letter-spacing: .06em; color: var(--accent-ink);
                       background: var(--grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
 .doc-intro h1 { font-size: clamp(30px, 2.6vw, 42px); font-weight: 800; letter-spacing: -.03em; line-height: 1.15; margin: 6px 0 10px; }
+.doc-intro .doc-sub { margin: -4px 0 10px; font-size: clamp(18px, 1.6vw, 22px); font-weight: 700; line-height: 1.35; color: var(--accent-ink); }   /* (2026-12-14 수강생 요청) 제목 " — " 뒤 부제 */
 .doc-intro .tagline { font-size: 18px; font-weight: 600; color: var(--body); }
 .meta-line { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 12px; font-size: 14px; }
 .meta-line div { display: flex; gap: 6px; }
@@ -271,6 +272,7 @@ dialog.lightbox::backdrop { background: rgba(10, 11, 14, .82); }
   .doc-main { padding: 0; }
   .doc-intro { margin: 0 0 14px; max-width: none; }
   .doc-intro h1 { font-size: 22pt; }
+  .doc-intro .doc-sub { font-size: 13pt; margin: -4pt 0 6pt; }
   .doc-intro .tagline { font-size: 12pt; }
   .meta-line, .tags li { font-size: 9pt; }
   .md { font-size: 10.5pt; line-height: 1.6; }

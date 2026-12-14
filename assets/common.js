@@ -33,6 +33,8 @@ const PF = (() => {
   const visibleUrl = (rel) => { let u = siteBase() + String(rel).replace(/#.*$/, ''); try { u = decodeURI(u); } catch { /* 그대로 */ } return u; };
 
   const metaValue = (p, label) => (p.meta || []).find((m) => m.label === label)?.value || '';
+  // (2026-12-14 수강생 요청) 제목의 " — " 앞은 큰 제목(게임 이름), 뒤는 부제 — 포트폴리오 페이지 프로젝트 칸 · 슬라이드 표지 · 상세 문서 머리
+  const splitTitle = (t) => { const [main, ...rest] = String(t || "").split(/\s+—\s+/); return { main, sub: rest.join(" — ") }; };
   // team.label이 있으면 그 글자(2026-11-26 수강생 요청: 미니골프는 "개인 과제"), 없으면 팀/개인 프로젝트 문구
   const teamLabel = (team) => team?.label ? String(team.label) : (team?.type === 'team' ? `${PFStr.t('name.team')}${team.size ? ' · ' + team.size : ''}` : PFStr.t('name.solo'));
 
@@ -263,7 +265,7 @@ button.pf-mode.pf-mode:focus-visible{outline:2px solid var(--accent-ink,#7AA7F5)
   // ── 문구 표(assets/strings.js): t(키, 값) · tab(data의 탭 값) · label(data의 카드 라벨 값) · 페이지 시작 때 loadStrings()로 theme/strings.tsv를 읽음 ──
   const { t, tab, label, load: loadStrings, report: stringsReport } = PFStr;
 
-  return { esc, inline, isUrl, shortUrl, loadJSON, loadText, encodePath, srcPath, projectUrl, docUrl, siteBase, visibleUrl, metaValue, teamLabel,
+  return { esc, inline, isUrl, shortUrl, loadJSON, loadText, encodePath, srcPath, projectUrl, docUrl, siteBase, visibleUrl, metaValue, teamLabel, splitTitle,
            slugger, normTitle, resolveHeading, keyOk, deckSceneFor, mdHtml, headingsOf, ICON, NEWTAB, link, markNewTab, themeTokens, applyTheme, contrast, hexRgb, modeSwitch, setMode, getMode,
            FILE_HELP, noDataHtml, isFile, notice, guardFileProtocol, noData, t, tab, label, loadStrings, stringsReport };
 })();

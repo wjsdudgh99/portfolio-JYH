@@ -149,6 +149,8 @@
 
     // ② 프로젝트 한눈에: 가로로 긴 카드 4줄(왼쪽 게임 화면 · 오른쪽 개인/팀 · 기간 · 한 줄 소개 · 문서의 장 · 링크). 카드 화면을 누르면 위 프로젝트 소개로
     //   (2026-11-25 수강생 요청: 연락처 바로 위로 옮김 — 프로젝트들을 다 본 뒤 정리)
+    // (2026-12-14 수강생 요청) 프로젝트 5개도 한 화면에: 카드 한 줄 높이 — 제목은 게임 이름만, 장 칩은 앞 GC_CHIPS개 + "+N", 한 줄 소개·역할은 한 줄(마우스를 올리면 전체)
+    const GC_CHIPS = 4;
     const glance = !projects.length ? '' : sec('glance', t('en.glance'), t('page.glance'), '', `<ul class="gcards">${projects.map((p) => {
       const pick = GLANCE_PICK[p.id], picked = pick && (p.highlights || []).find((h) => h.image?.src === pick)?.image;
       const shot = picked || (pick ? { src: pick } : null) || (p.highlights || []).find((h) => h.image?.src)?.image || (p.screenshots || [])[0] || (p.cover ? { src: p.cover } : null);
@@ -158,10 +160,10 @@
       return `<li class="gcard">
         ${shot ? `<a class="gc-m" href="#p-${esc(p.id)}" aria-label="${esc(p.title)} 소개로"><img src="${esc(PF.srcPath(p.id, shot.src))}" alt=""${shot.w && shot.h ? ` width="${shot.w}" height="${shot.h}"` : ''}></a>` : ''}
         <div class="gc-b"><p class="gc-k">${esc([PF.teamLabel(p.team), period].filter(Boolean).join(' · '))}</p>
-          <h3>${link({ href: `#p-${p.id}`, label: esc(p.title), kind: 'anchor' })}</h3>
-          ${p.tagline ? `<p class="gc-t">${inline(p.tagline)}</p>` : ''}
-          ${p.team?.role ? `<p class="g-role"><b>${T('name.role-short')}</b> ${inline(p.team.role)}</p>` : ''}
-          <div class="gc-f">${chs.length ? `<ul class="gc-ch">${chs.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}
+          <h3>${link({ href: `#p-${p.id}`, label: esc(PF.splitTitle(p.title).main), kind: 'anchor' })}</h3>
+          ${p.tagline ? `<p class="gc-t" title="${esc(p.tagline)}">${inline(p.tagline)}</p>` : ''}
+          ${p.team?.role ? `<p class="g-role" title="${esc(p.team.role)}"><b>${T('name.role-short')}</b> ${inline(p.team.role)}</p>` : ''}
+          <div class="gc-f">${chs.length ? `<ul class="gc-ch">${chs.slice(0, GC_CHIPS).map((c) => `<li title="${esc(c)}">${esc(c)}</li>`).join('')}${chs.length > GC_CHIPS ? `<li class="more" title="${esc(chs.slice(GC_CHIPS).join(' · '))}">+${chs.length - GC_CHIPS}</li>` : ''}</ul>` : ''}
           <div class="g-l">${projLinks(p)}</div></div></div></li>`;
     }).join('')}</ul>`);   // 바탕은 다른 장과 같게(2026-11-26 수강생 요청 — 예전엔 'tint'로 한 단 밝았음)
 
@@ -220,14 +222,17 @@
     // (2026-11-25 수강생 요청) 프로젝트 소개와 기능 소개를 한 화면에: 왼쪽 대표 이미지 · 메타 · 개발 의도 · 태그 · 링크, 오른쪽 기능 4줄(작은 화면 · 설명 · 그림 설명 · [슬라이드 열기])
     const fl = featureList(p);
     const intent = p.intent?.text ? `<div class="intent"><p class="k">${T('name.intent')}</p><p>${inline(p.intent.text)}</p></div>` : '';
-    const body = `${p.tagline ? `<p class="tagline">${inline(p.tagline)}</p>` : ''}
+    // (2026-12-14 수강생 요청 A-1) 제목의 " — " 뒤는 부제로 — 큰 제목(게임 이름) · 강조색 부제 · 한 줄 소개 세 줄
+    const [mainTitle, ...subParts] = String(p.title || '').split(/\s+—\s+/);
+    const subTitle = subParts.join(' — ');
+    const body = `${subTitle ? `<p class="ptitle-sub">${esc(subTitle)}</p>` : ''}${p.tagline ? `<p class="tagline">${inline(p.tagline)}</p>` : ''}
       <div class="pp-g${fl ? '' : ' nofe'}"><div class="pp-l">${cover}
         ${meta.length ? `<dl class="meta">${meta.join('')}</dl>` : ''}
         ${fl ? '' : intent}
         ${(p.tags || []).length ? `<ul class="tags">${p.tags.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
         <div class="btns no-print">${btns.join('')}</div>${printUrls(urls)}</div>
         ${fl ? `<div class="pp-r" id="p-${esc(p.id)}-core">${intent}<p class="eyebrow">${T('page.features')}</p>${fl}</div>` : ''}</div>`;
-    return sec(`p-${p.id}`, no, p.title, PF.teamLabel(p.team), body, 'proj pp');
+    return sec(`p-${p.id}`, no, mainTitle, PF.teamLabel(p.team), body, 'proj pp');
   }
 
   // 기능 줄: 그 기능 절의 화면(없으면 번호) · FEATURE 번호 · 제목 · 한 줄 · 그림 설명 · [슬라이드 열기]

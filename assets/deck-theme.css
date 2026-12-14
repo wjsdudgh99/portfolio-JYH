@@ -182,6 +182,7 @@ table.kv td.role { color: var(--accent-ink); font-weight: 800; }
 .pi-left, .pi-right { display: flex; flex-direction: column; gap: 16px; min-height: 0; }
 .pi-t { font-size: 44px; font-weight: 800; letter-spacing: -.03em; line-height: 1.12; color: var(--ink); }
 .pi-head .tagline { font-size: 18px; font-weight: 600; color: var(--muted); margin-top: 10px !important; line-height: 1.5; }
+.pi-sub { font-size: 24px; font-weight: 700; letter-spacing: -.015em; line-height: 1.3; color: var(--accent-ink); margin-top: 8px !important; }   /* (2026-12-14 수강생 요청) 제목 " — " 뒤 부제 */
 .pi-cover { width: 100%; flex: 0 1 auto; min-height: 140px; max-height: 380px; border-radius: calc(var(--radius) * .9); box-shadow: 0 24px 60px -24px var(--shadow), 0 30px 80px -40px color-mix(in srgb, var(--accent-2) calc(60% * var(--fx)), transparent); }
 .t-P1.portrait .pi-cover { max-height: 480px; }
 .pi-cover img { width: 100%; height: 100%; object-fit: contain; }
@@ -204,6 +205,7 @@ table.kv td.role { color: var(--accent-ink); font-weight: 800; }
 .pi-right .tags { margin-top: 2px; }
 .pi-tight .pi-t { font-size: 38px; }
 .pi-tight .pi-head .tagline { font-size: 16px; }
+.pi-tight .pi-sub { font-size: 20px; }
 .pi-tight .pi-cover { max-height: 300px; }
 .t-P1.portrait.pi-tight .pi-cover { max-height: 400px; }
 .pi-tight .pi-meta dd { font-size: 14px; }

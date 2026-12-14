@@ -54,7 +54,7 @@
     return done();
   }
   const name = pf.profile?.name || '';
-  document.title = `${p.title} — ${PF.t('name.doc')}${name ? ' · ' + name : ''}`;
+  document.title = `${PF.splitTitle(p.title).main} — ${PF.t('name.doc')}${name ? ' · ' + name : ''}`;
 
   // ── 뼈대 ──
   const metaRows = (p.meta || []).map((m) => `<div><dt>${esc(m.label)}</dt><dd>${inline(m.value)}</dd></div>`).join('') +
@@ -70,7 +70,7 @@
   root.innerHTML = `
     <header class="doc-head">
       <div class="doc-head-in">
-        <p class="crumb">${link({ href: 'index.html', label: T('ui.back'), kind: 'page' })}<span aria-hidden="true">›</span><b>${esc(p.title)} — ${T('name.doc')}</b></p>
+        <p class="crumb">${link({ href: 'index.html', label: T('ui.back'), kind: 'page' })}<span aria-hidden="true">›</span><b>${esc(PF.splitTitle(p.title).main)} — ${T('name.doc')}</b></p>
         <nav class="head-nav" aria-label="프로젝트 링크">
           ${deckBtn}${ext.join('')}
           <span class="newtab-note">${T('ui.newtab')}</span>
@@ -84,7 +84,7 @@
       <main class="doc-main" id="main" tabindex="-1">
         <div class="doc-intro">
           <p class="eyebrow">${T('name.doc')}</p>
-          <h1>${esc(p.title)}</h1>
+          <h1>${esc(PF.splitTitle(p.title).main)}</h1>${PF.splitTitle(p.title).sub ? `<p class="doc-sub">${esc(PF.splitTitle(p.title).sub)}</p>` : ''}
           ${p.tagline ? `<p class="tagline">${inline(p.tagline)}</p>` : ''}
           <dl class="meta-line">${metaRows}</dl>
           ${tags}
