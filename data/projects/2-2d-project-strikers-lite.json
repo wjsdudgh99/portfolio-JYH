@@ -287,7 +287,7 @@
           { "label": "원인", "text": "OnTriggerStay2D의 맨 위에 무적 검사(if (IsDead || isColliding) return;)를 두어, 그 아래 있던 아이템 처리까지 함께 건너뛰고 있었습니다.", "verbatim": true },
           { "label": "해결", "text": "아이템 처리를 무적 검사 위로 옮겼습니다.", "verbatim": true }
         ],
-        "visuals": [ { "kind": "table", "n": 1, "fp": "As-Is|To-Be" } ]
+        "visuals": [ { "kind": "table", "n": 1, "fp": "고치기 전|고친 뒤" } ]
       },
       {
         "key": "ts-score", "chapter": "fix", "layout": "problem", "tab": "문제 해결",

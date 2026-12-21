@@ -210,6 +210,8 @@ flowchart TD
 
 ![기어가 N → R → D로 바뀌는 장면](images/gear_change.gif)
 
+*시연 영상 07:51~07:55의 기어 표시 : 기어가 바뀐 순간에만 변속음이 한 번 납니다.*
+
 ```csharp
 // VehicleSoundEvents.cs (발췌) — 호스트·비호스트 모두 이 한 곳으로 입력이 들어온다
 public static void Raise(VehicleInput input)
