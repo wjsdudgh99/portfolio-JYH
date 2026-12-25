@@ -22,7 +22,7 @@
 
 | 포트폴리오 페이지 | 슬라이드 | 프로젝트 상세 문서 |
 |---|---|---|
-| ![포트폴리오 페이지의 기능 소개 — 화면과 기능 설명, 슬라이드 열기 버튼](docs/img/index-features.png) | ![슬라이드의 고민과 선택 장면 — 두 방법의 비교 표와 선택 이유](docs/img/deck-choice.png) | ![프로젝트 상세 문서 — 왼쪽 목차와 프로젝트 문서 전문](docs/img/doc-top.png) |
+| ![포트폴리오 페이지의 기능 소개 — 화면과 기능 설명, 선택 이유, 슬라이드 열기 버튼](docs/img/index-features.png) | ![슬라이드의 고민과 선택 장면 — 두 방법의 비교 표와 선택 이유](docs/img/deck-choice.png) | ![프로젝트 상세 문서 — 왼쪽 목차와 프로젝트 문서 전문](docs/img/doc-top.png) |
 
 더 많은 화면은 [세 페이지 자세히](docs/reference.md#세-페이지-자세히)에 있습니다.
 
@@ -78,7 +78,7 @@ flowchart LR
 | GitHub 계정 | 무료 플랜은 **공개(Public) 레포**에서만 Pages가 동작합니다 |
 | Git | `/portfolio-intake`·`/portfolio-update`도 Git을 씁니다 |
 | [Claude Code](https://claude.com/claude-code) | **이 레포 폴더를 열고** 써야 `/portfolio-…` 명령이 보입니다 |
-| Python 3.8 이상 (권장) | 미리보기 서버, 빌드 중 검사, 테마 점검, 발표 자료(.pptx) 재료 꺼내기에 씁니다. 슬라이드 장면 고치기(`/portfolio-edit`)에는 **꼭 필요**합니다 |
+| Python 3.8 이상 (권장) | 미리보기 서버(Windows는 [없어도 열 수 있음](docs/tools/build.md#미리보기)), 빌드 중 검사, 테마 점검, 발표 자료(.pptx) 재료 꺼내기에 씁니다. 슬라이드 장면 고치기(`/portfolio-edit`)에는 **꼭 필요**합니다 |
 | Windows PC의 Chrome 또는 Edge | 제출용 PDF 저장이 보장되는 환경입니다 |
 
 ---

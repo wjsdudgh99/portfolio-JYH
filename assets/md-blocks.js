@@ -71,13 +71,15 @@
   }
 
   // 지문: code·mermaid = 첫 번째 비어 있지 않은 줄(60자), table = 머리 칸 글자를 |로
+  //   60자로 자른 자리가 빈칸이면 그 빈칸도 뗌 — 데이터에 끝 빈칸이 있든 없든 같은 지문으로 봄(deck-edits.py의 cut60과 같은 규칙)
   const squash = (s) => String(s || '').replace(/\s+/g, ' ').trim();
+  const cut60 = (s) => squash(s).slice(0, 60).trimEnd();
   function fpOf(el, kind) {
     if (kind === 'table') { const row = el.querySelector('tr'); return row ? squash([...row.children].map((c) => squash(c.textContent)).join('|')) : ''; }
     const line = (el.textContent || '').split('\n').map((x) => x.trim()).find((x) => x && !(kind === 'mermaid' && x.startsWith('%%'))) || '';   // mermaid는 %%{init…}%% 지시 줄을 건너뜀
-    return squash(line).slice(0, 60);
+    return cut60(line);
   }
-  const fpSame = (a, b, kind) => { const x = squash(a), y = squash(b); return kind === 'table' ? x === y : x.slice(0, 60) === y.slice(0, 60); };
+  const fpSame = (a, b, kind) => (kind === 'table' ? squash(a) === squash(b) : cut60(a) === cut60(b));
   const normSrc = (s) => decode(String(s || '')).replace(/^\.\//, '');
 
   // 원문 블록 하나 찾기. ref = { kind, n?, src?, fp?, sectionPath? }, path = 장면의 sectionPath
@@ -112,26 +114,60 @@
     return null;
   }
 
+  // 문서 안 링크 → 이 사이트에서 열리는 주소와 여는 방법(결정 F10). doc.html과 슬라이드에 옮겨 온 표가 같은 규칙을 씀
+  //   메일: 그대로 · 바깥 주소: 새 탭 · 다른 프로젝트의 문서(../<폴더>/*.md): 그 상세 문서를 새 탭 · 그 밖의 상대 파일: 원문 파일을 새 탭
+  //   같은 문서의 절(#절, <이 문서>.md#절): 상세 문서에서는 같은 탭 이동, 슬라이드(outside)에서는 상세 문서의 그 절을 새 탭
+  function classifyLink(a, { id, doc, outside = false }) {
+    const h = a.getAttribute('href') || '';
+    if (/^mailto:/i.test(h)) return;
+    const toSelf = (frag) => {
+      if (!outside) return a.setAttribute('href', frag || '#top');
+      a.setAttribute('href', PF.docUrl(id) + frag);
+      PF.markNewTab(a);
+    };
+    if (h.startsWith('#')) { if (outside) toSelf(h); return; }
+    if (h.startsWith('/') || /^[a-z][a-z0-9+.-]*:/i.test(h)) return PF.markNewTab(a);
+    if (!h) return;
+    const [, raw, query, frag] = /^([^?#]*)(\?[^#]*)?(#.*)?$/s.exec(h).map((x) => x || '');
+    // 칸마다 따로 풀어야 파일 이름 속 %23(#)·%3F(?)도 원래 글자로 돌아감(srcPath가 다시 감쌈)
+    const path = raw.split('/').map((x) => { try { return decodeURIComponent(x); } catch { return x; } }).join('/').replace(/^\.\//, '');
+    if (!path || path === doc) return toSelf(frag);
+    const other = /^\.\.\/(?!\.\.?\/)([^/]+)\/[^/]+\.md$/i.exec(path);
+    a.setAttribute('href', other ? PF.docUrl(other[1]) + frag : PF.srcPath(id, path) + query + frag);
+    PF.markNewTab(a);
+  }
+
   // Mermaid 초기화(상세 문서·발표 덱 공용) — ELK 레이아웃(@mermaid-js/layout-elk 0.1.7, mermaid 11.4.1과 같은 날 배포)을 등록하고 기본 레이아웃으로 씀.
   //   ELK는 flowchart·stateDiagram에 적용되고(sequenceDiagram 등은 원래 방식), 받지 못하면 기본(dagre) 레이아웃으로 그림.
   //   다이어그램 하나만 dagre로 되돌리려면 원문 mermaid 첫 줄 앞에 %%{init: {"layout": "dagre"}}%% 를 넣음.
   const ELK_URL = 'https://cdn.jsdelivr.net/npm/@mermaid-js/layout-elk@0.1.7/dist/mermaid-layout-elk.esm.min.mjs';
-  let elkReady = null;
+  let elkReady = null;                                                 // 한 번만 받음 → true(쓸 수 있음) | false
   function loadElk() {
-    if (!elkReady) {
-      elkReady = (window.mermaid?.registerLayoutLoaders ? import(ELK_URL) : Promise.reject(new Error('registerLayoutLoaders 없음')))
-        .then((m) => { mermaid.registerLayoutLoaders(m.default); return true; })
-        .catch((err) => { console.warn('[mermaid] ELK 레이아웃을 불러오지 못해 기본 레이아웃으로 그립니다:', err); return false; });
-    }
+    elkReady ??= Promise.race([
+      (window.mermaid?.registerLayoutLoaders ? import(ELK_URL) : Promise.reject(new Error('registerLayoutLoaders 없음')))
+        .then(async ({ default: layouts }) => {
+          await Promise.all(layouts.map((l) => l.loader()));            // 실제 배치 코드(따로 나뉜 파일)까지 받아 봄
+          mermaid.registerLayoutLoaders(layouts);
+          return true;
+        }).catch((err) => { console.warn('[mermaid] ELK 레이아웃을 불러오지 못해 기본 레이아웃으로 그립니다:', err?.message || err); return false; }),
+      new Promise((r) => setTimeout(r, 8000, false)),                   // 8초 안에 못 받으면 기본 레이아웃으로
+    ]);
     return elkReady;
   }
+  // 받지 못했을 때 원문이 직접 적은 layout: elk를 기본 배치로 바꿈 — 그대로 두면 오류로 그려지지 않는 그림이 있음. 설정이 적히는 곳만 보고 그림 속 글자는 건드리지 않음
+  const ELK = /(["']?)\b(layout|defaultRenderer)\1(\s*:\s*)(["']?)elk(?:\.\w+)?\4/g;
+  const CONFIG = /%%\{[\s\S]*?\}%%|^\s*---[ \t]*\n[\s\S]*?\n[ \t]*---/g;   // 설정이 적히는 곳(지시 줄·머리글)만 봄 — 그림 속 글자의 'layout: elk'는 건드리지 않음
+  const withoutElk = (text) => text.replace(CONFIG, (c) => c.replace(ELK, (m, q, key, colon, v) => `${q}${key}${q}${colon}${v}${key === 'layout' ? 'dagre' : 'dagre-wrapper'}${v}`));
   let baseOpts = {};
   const mmdConfig = (elk, extra) => ({ startOnLoad: false, theme: 'default', securityLevel: 'loose', fontFamily: 'Pretendard, sans-serif', ...(elk ? { layout: 'elk' } : {}), ...baseOpts, ...extra });
+  // 맨 먼저 부르는 기본 설정(Mermaid가 페이지 load 때 스스로 그리지 않게). ELK는 initMermaid에서
+  function mermaidInit() { window.mermaid?.initialize(mmdConfig(false)); }
+  // → 'ok'(ELK로 배치) | 'fallback'(받지 못해 기본 배치)
   async function initMermaid(opts = {}) {
     const elk = await loadElk();
     baseOpts = opts;
     mermaid.initialize(mmdConfig(elk));
-    return elk ? 'elk' : 'dagre';
+    return elk ? 'ok' : 'fallback';
   }
 
   // 다이어그램 하나에만 ELK 설정 주기 — 원문 mermaid 첫 줄 앞에 %%{init: {"elk": {"cycleBreakingStrategy": "MODEL_ORDER"}}}%%
@@ -151,5 +187,27 @@
     try { return await fn(); } finally { mermaid.initialize(mmdConfig(true)); }
   }
 
-  PF.md = { parse, index, findSection, pick, fpOf, firstVisual, isRelative, decode, initMermaid, elkOf, withElk };
+  function svgLinks(root) {                                            // Mermaid click 링크도 바깥 주소는 새 탭
+    root.querySelectorAll('a[href], a[*|href]').forEach((a) => {
+      const h = a.getAttribute('href') || a.getAttribute('xlink:href') || '';
+      if (/^https?:/i.test(h)) { a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener'); }
+    });
+  }
+
+  // 클래스 다이어그램의 노트(note for …) 글자색: Mermaid가 바탕만 테마의 노트 색으로 칠하고 글자는 일반 상자 색을 써서
+  //   neutral 테마(진한 회색 바탕)에서 읽히지 않음 → 바탕 밝기를 보고 흰색·검은색 중 잘 보이는 쪽으로. 문서에 붙은 svg에만 씀(계산된 색을 읽음)
+  function noteInk(svg) {
+    if (!/^class/.test(svg.getAttribute('aria-roledescription') || '')) return;
+    svg.querySelectorAll('g.node[id]').forEach((g) => {
+      if (!/(^|-)note\d+$/.test(g.id)) return;
+      const box = g.querySelector('.label-container path, .label-container rect, .label-container polygon, rect.label-container, polygon.label-container');
+      const rgb = box && getComputedStyle(box).fill.match(/^rgba?\(([\d.]+), ?([\d.]+), ?([\d.]+)/);
+      if (!rgb) return;
+      const [r, gr, b] = rgb.slice(1).map((v) => { const c = v / 255; return c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; });
+      const ink = .2126 * r + .7152 * gr + .0722 * b < .179 ? '#fff' : '#111';   // .179: 흰색·검은색의 명암비가 같아지는 밝기
+      g.querySelectorAll('.nodeLabel, .nodeLabel p, text').forEach((t) => { t.style.setProperty('color', ink, 'important'); t.style.setProperty('fill', ink, 'important'); });
+    });
+  }
+
+  PF.md = { mermaidInit, initMermaid, elkOf, withElk, withoutElk, svgLinks, noteInk, parse, index, findSection, pick, fpOf, firstVisual, classifyLink, isRelative, decode };
 })();

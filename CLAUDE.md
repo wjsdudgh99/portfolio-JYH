@@ -36,7 +36,8 @@
 └── report-intake.md         # 📋 /portfolio-intake 리포트 (git 제외 — 비밀값 위치·작성자 정보)
 ```
 
-- `src/` 아래에서 이름이 `_`로 시작하는 폴더는 무시합니다(초안·보관용).
+- `src/` 아래에서 이름이 `_`로 시작하는 폴더는 무시합니다(초안·보관용). **페이지에 안 나올 뿐 비공개가 아닙니다** — 커밋하면 GitHub와 배포 주소에서 누구나 볼 수 있습니다.
+  공개되면 안 되는 자료는 git에서 빠지는 `_private/`(레포 맨 위) 또는 `src/<NN>/_intake/`에 두게 안내합니다. 이미 커밋한 파일은 옮겨도 예전 커밋에 남는다는 것도 함께 알려 줍니다.
 - 템플릿에는 샘플 프로젝트 4개(`00-example-crafting`, `0-Tidy-Mommy`, `1-action-platformer`, `2-Yggdrasil`)가 들어 있고,
   `data/`에는 그중 `00-example-crafting`을 뺀 3개의 빌드 결과가 들어 있습니다. 수강생 프로젝트가 생기면 샘플 폴더를 지우고 다시 빌드하라고 안내합니다
   (지운 프로젝트의 `data/projects/*.json`도 함께 정리). 샘플은 동의를 받은 선배 작품이므로 내용을 수강생 문서에 옮기지 않습니다.
@@ -126,8 +127,10 @@ flowchart LR
 `fetch()`로 데이터를 읽으므로 파일 더블클릭(`file://`)으로는 열리지 않습니다. 로컬 서버로 엽니다.
 
 - `python -m http.server 4600` (Windows에서 `python`이 없으면 `py -m http.server 4600`) → http://localhost:4600
+- Windows에 Python이 없으면 `powershell -NoProfile -ExecutionPolicy Bypass -File .claude/skills/portfolio-build/serve.ps1` (Windows에 들어 있는 PowerShell만으로 돎. 포트는 `-Port 4601`처럼)
+- 4600이 이미 열려 있으면 이 레포의 서버인지 확인하고 씁니다: 레포 맨 위에서 `f=_check-$RANDOM.tmp; echo x > $f; curl -sf -o /dev/null http://localhost:4600/$f && echo '이 레포' || echo '다른 폴더'; rm -f $f`. `다른 폴더`면 그 서버를 끄지 말고 다른 포트로 띄웁니다.
 - JetBrains IDE(Rider·WebStorm): `index.html` 우클릭 → **Open in → Browser** (내장 서버)
-- Claude 데스크톱 앱: `.claude/launch.json`의 `portfolio` 구성으로 미리보기
+- Claude 데스크톱 앱: `.claude/launch.json`의 `portfolio` 구성으로 미리보기(Python이 `py`뿐이면 `portfolio-py`, 없으면 `portfolio-powershell`)
 - 슬라이드 아래 띠의 빨간 숫자(미리보기 배치 점검)를 물으면 데이터를 다시 만들지 않고, 그 슬라이드(`project.html?p=<id>`)에서
   `await PFScene.whenReady()` 뒤 `PFScene.report().audit`을 읽어 `.claude/skills/portfolio-build/SKILL.md` §7-1처럼 장면마다 1건으로
   묶어 알려 줍니다. 브라우저 도구가 없으면 headless Chrome으로
@@ -135,7 +138,7 @@ flowchart LR
   을 실행해 `#pf-audit`의 base64 JSON(= `report()`)을 읽고, `ready`가 `yes`인지 확인합니다.
   포트폴리오 페이지(`index.html`)는 장면이 없는 흐르는 페이지라 빨간 띠가 없고, `await PFPage.whenReady()` 뒤 `PFPage.report()`
   (깨진 이미지 `images.broken`·가로 넘침 `overflowX`·`errors`)를 봅니다. headless는 `index.html?pf-audit=1`로 같은 방법입니다.
-  상세 문서(`doc.html?p=<id>`)는 `await PFDoc.whenReady()` 뒤 `PFDoc.report()`(`errors`·깨진 이미지 `images.broken`·그리지 못한 다이어그램 `diagrams.failed`)를 봅니다. headless는 `doc.html?p=<id>&pf-audit=1`로 같은 방법이고(그림까지 받은 뒤 씀), 상세 문서의 `ready`는 `true`입니다.
+  상세 문서(`doc.html?p=<id>`)는 `await PFDoc.whenReady()` 뒤 `PFDoc.report()`(`errors`·깨진 이미지 `images.broken`·그리지 못한 다이어그램 `diagrams.failed`)를 봅니다. `diagrams.elk`가 `fallback`이면 `layout: elk`를 적은 그림의 배치 도구를 받지 못해 기본 배치로 그린 것입니다(문서 문제가 아니라 네트워크). headless는 `doc.html?p=<id>&pf-audit=1`로 같은 방법이고(그림까지 받은 뒤 씀), 상세 문서의 `ready`는 `true`입니다.
   슬라이드의 빨간 띠(원문 블록을 찾지 못함·여러 곳·바뀜)도 `audit`에 함께 나오고, `info.mode`가 `auto`면 예전 데이터로 자동 구성된 슬라이드이므로 `/portfolio-build`를 다시 실행하도록 안내합니다.
 - 슬라이드의 **[PPTX로 저장]**(`assets/deck-pptx.js`)은 렌더러 기능이라 데이터를 다시 만들지 않습니다. 결과가 이상하다고 하면 그 슬라이드에서 `await PFScene.whenReady()` 뒤
   `(await PFPptx.build()).report`(내려받지 않음)의 `warnings`(넣지 못한 그림 등)·`slides`(슬라이드별 글상자·도형·그림·표·코드 개수)·`fonts`(들어간 글꼴 이름)를 봅니다.

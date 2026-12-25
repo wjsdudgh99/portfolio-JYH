@@ -70,6 +70,10 @@ def squash(s):                                                    # md-blocks.js
     return re.sub(r'\s+', ' ', str(s or '')).strip()
 
 
+def cut60(s):                                                     # 코드·다이어그램 지문: 60자로 자르고 끝에 걸린 빈칸을 뗌(md-blocks.js cut60)
+    return squash(s)[:60].rstrip()
+
+
 def norm_src(s):                                                  # md-blocks.js normSrc
     s = unquote(str(s or '').strip())
     return s[2:] if s.startswith('./') else s
@@ -158,7 +162,7 @@ class Doc:
                 if y and not (kind == 'mermaid' and y.startswith('%%')):
                     first = y
                     break
-            self.blocks.append({'kind': kind, 'line': fstart, 'fp': squash(first)[:60]})
+            self.blocks.append({'kind': kind, 'line': fstart, 'fp': cut60(first)})
 
         i, n = 0, len(L)
         while i < n:
@@ -393,7 +397,7 @@ def vsig(v, slide_path):
     k = v.get('kind')
     if k == 'image':
         return '%s|image|%s|%s' % (last, norm_src(v.get('src')), v.get('n') or 1)
-    return '%s|%s|%s|%s' % (last, k, v.get('n') or 1, norm_text(v.get('fp'))[:60])
+    return '%s|%s|%s|%s' % (last, k, v.get('n') or 1, norm_text(v.get('fp') if k == 'table' else cut60(v.get('fp')))[:60])
 
 
 def sigs(slide):
@@ -518,7 +522,7 @@ def validate(p, chapters, doc):
             warns.append('visuals[%d]: §%s에 %s가 %d개뿐입니다(n=%d, 미리보기에 빨간 띠)' % (i, vh['text'], KIND_KO[kind], len(bl), nth))
             continue
         got, want = bl[nth - 1]['fp'], squash(v['fp'])
-        if (got != want) if kind == 'table' else (got[:60] != want[:60]):
+        if (got != want) if kind == 'table' else (cut60(got) != cut60(want)):
             warns.append('visuals[%d]: §%s의 %s %d번째 지문이 다릅니다 — 원문 "%s"(미리보기에 빨간 띠)' % (i, vh['text'], KIND_KO[kind], nth, got))
     return errs, warns, pieces, cross
 

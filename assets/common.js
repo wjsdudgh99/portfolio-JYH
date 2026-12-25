@@ -4,8 +4,10 @@
 // 주석의 설계 근거(docs/design/…의 portfolio-structure·deck-vs-scroll·01 §, R0, 결정 F·Q·# 번호)와 원본 시안(spikes/…)은 템플릿 유지관리용 maintainer 브랜치에 있습니다. 이 레포에 없어도 정상입니다.
 const PF = (() => {
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  // 텍스트 필드: HTML 이스케이프 + `백틱` → <code>
-  const inline = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
+  // 텍스트 필드: HTML 이스케이프 + `백틱` → <code>, **굵게** → <strong>. 코드 조각을 먼저 떼므로 백틱 안의 **는 그대로 남고,
+  //   별표 바로 안쪽이 공백이거나 짝이 없는 **(예: 2 ** 3)도 그대로 둠
+  const codeSpan = (s) => s.replace(/`([^`]+)`/g, '<code>$1</code>');
+  const inline = (s) => esc(s).replace(/`[^`]+`|\*\*(?![\s*])((?:`[^`]+`|(?!\*\*)[^`])+?)(?<!\s)\*\*(?!\*)/g, (m, strong) => (strong === undefined ? codeSpan(m) : `<strong>${codeSpan(strong)}</strong>`));
   const isUrl = (u) => /^https?:\/\//i.test(u || '');
   const shortUrl = (u) => String(u || '').replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '');
 
@@ -77,12 +79,18 @@ const PF = (() => {
   //   한국어 굵은 글씨 보완: CommonMark 규칙은 **"인용"**입니다 · **이름(설명)**와 처럼 닫는 ** 앞이 문장부호이고 바로 뒤에
   //   글자(조사)가 붙으면 굵은 글씨로 보지 않아 별표가 그대로 보입니다. 여는 쪽도 같습니다(글자**"인용"**). 그 두 경우만
   //   굵은 글씨로 받아 주고, 나머지는 marked의 기본 규칙에 맡깁니다(조건에 안 맞으면 아무것도 돌려주지 않음).
+  //   취소선은 물결 두 개(~~글자~~)만: gfm 기본은 하나도 받아 '10~20초, 30~40초' 같은 범위 두 개 사이에 줄이 그어집니다.
   const PUNCT = /[\p{P}\p{S}]/u, WORD = /[^\s\p{P}\p{S}]/u;
   let mdReady = false;
   function mdHtml(md) {
     if (!mdReady) {
       mdReady = true;
-      marked.use({ extensions: [{
+      marked.use({ tokenizer: {
+        del(src) {                                                     // 돌려주지 않으면(undefined) 물결은 글자 그대로
+          const m = /^~~(?![\s~])([\s\S]*?[^\s~])~~(?!~)/.exec(src);
+          return m ? { type: 'del', raw: m[0], text: m[1], tokens: this.lexer.inlineTokens(m[1]) } : undefined;
+        },
+      }, extensions: [{
         name: 'strongKo', level: 'inline',
         start(src) { const i = src.indexOf('**'); return i < 0 ? undefined : i; },
         tokenizer(src, tokens) {
@@ -243,7 +251,8 @@ button.pf-mode.pf-mode:focus-visible{outline:2px solid var(--accent-ink,#7AA7F5)
   const FILE_HELP = `<p>이 페이지는 <code>data/</code>와 프로젝트 문서를 불러와 그리기 때문에, 파일을 더블클릭해서는 열리지 않습니다.</p>
       <ol>
         <li>레포 폴더에서 터미널을 열고 아래 명령을 실행한 뒤 <b>http://localhost:4600</b> 접속
-          <pre>python -m http.server 4600</pre>(Windows에서 안 되면 <code>py -m http.server 4600</code>)</li>
+          <pre>python -m http.server 4600</pre>(Windows에서 안 되면 <code>py -m http.server 4600</code>, Python이 없으면 아래 명령)
+          <pre>powershell -NoProfile -ExecutionPolicy Bypass -File .claude/skills/portfolio-build/serve.ps1</pre></li>
         <li>또는 JetBrains IDE(Rider·WebStorm)에서 <code>index.html</code> 우클릭 → <b>Open in → Browser</b></li>
         <li>또는 Claude Code에게 "미리보기 띄워줘"라고 요청</li>
       </ol>`;

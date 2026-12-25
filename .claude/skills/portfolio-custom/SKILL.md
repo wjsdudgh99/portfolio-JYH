@@ -53,7 +53,8 @@ disable-model-invocation: true
 
 ## 2. 확인과 보고
 
-1. 로컬 서버(`python -m http.server 4600`, 없으면 `py -m ...`)로 `http://localhost:4600/custom/`을 열어
+1. 로컬 서버(`python -m http.server 4600`, 없으면 `py -m ...`, Windows에 Python이 없으면 `powershell -NoProfile -ExecutionPolicy Bypass -File .claude/skills/portfolio-build/serve.ps1`)로 `http://localhost:4600/custom/`을 열어
+   (4600이 이미 열려 있으면 `f=_check-$RANDOM.tmp; echo x > $f; curl -sf -o /dev/null http://localhost:4600/$f && echo '이 레포' || echo '다른 폴더'; rm -f $f`로 이 레포의 서버인지 먼저 확인하고, `다른 폴더`면 끄지 말고 다른 포트로 띄움)
    콘솔 오류·깨진 이미지를 확인합니다 (브라우저 도구가 있으면 스크린샷까지).
 2. 사용자에게 알립니다:
    - 주소와 어떤 디자인 결정을 했는지 3줄

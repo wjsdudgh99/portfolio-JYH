@@ -12,6 +12,7 @@
   const root = document.getElementById('app');
   const html = document.documentElement;
   const errors = [];
+  let elk = '';
   let resolveReady;
   const whenReady = new Promise((r) => { resolveReady = r; });
   const report = () => {
@@ -21,13 +22,14 @@
       page: 'doc', ready: html.dataset.docReady === '1',
       images: { total: imgs.length, broken: imgs.filter((i) => i.complete && i.naturalWidth === 0).map((i) => i.getAttribute('src')),
                 pending: imgs.filter((i) => !i.complete).map((i) => i.getAttribute('src')) },
-      diagrams: { total: figs.length, failed: figs.filter((f) => !f.querySelector('.mermaid svg')).map((f) => f.dataset.label || '') },
+      diagrams: { total: figs.length, failed: figs.filter((f) => !f.querySelector('.mermaid svg')).map((f) => f.dataset.label || ''),
+                  elk },                                                // ELK 배치: ''(쓰지 않음) | 'ok' | 'fallback'(받지 못해 기본 배치)
       errors, strings: PF.stringsReport(),
     };
   };
   window.PFDoc = Object.assign(window.PFDoc || {}, { whenReady: () => whenReady, report });
   // Mermaid가 페이지 load 때 스스로 그리지 않게 맨 먼저 끕니다(아래 await 사이에 load가 오면 기본 설정으로 먼저 그려 버림)
-  if (window.mermaid) mermaid.initialize({ startOnLoad: false, theme: 'default', securityLevel: 'loose', fontFamily: 'Pretendard, sans-serif' });
+  PF.md.mermaidInit();
   if (PF.guardFileProtocol(root)) { errors.push('file:// — 로컬 서버로 열어야 합니다'); return done(); }
 
   const { esc, inline, link, markNewTab } = PF;
@@ -138,11 +140,10 @@
     // ①② md HTML은 먼저 비활성 <template>에 넣고(그 안의 그림은 받지 않음) 상대경로·제목 id를 고친 뒤에 문서에 붙임(PF.md.parse, 슬라이드와 같은 규칙).
     //    제목 id는 GitHub 규칙(PF.slugger), 링크 분류(숨김 "(새 탭)")·인쇄 각주([n])가 섞이기 전의 원문 제목 글자로 계산하고, 그 글자를 목차·레일에도 씀
     const { frag, headings: hs } = PF.md.parse(md, id);
-    const { isRelative, decode } = PF.md;
     const headings = hs.map((h) => { headText.set(h.el, h.text); return h.el; });
 
     // ③ 링크 분류(§5-2)
-    frag.querySelectorAll('a[href]').forEach((a) => classifyMdLink(a, isRelative, decode));
+    frag.querySelectorAll('a[href]').forEach((a) => PF.md.classifyLink(a, { id, doc: p.doc }));
     doc.replaceChildren(frag);
 
     // ④ 제목 찾기(#sec=<절 제목> 딥링크용, PF.resolveHeading: 정확히 일치 → 앞부분 양방향 일치, 여럿이면 문서 순서상 첫 번째)
@@ -221,9 +222,10 @@
     markPrintWide();
     document.fonts?.addEventListener('loadingdone', markPrintWide);
     if (window.mermaid && figs.length) {                                // 설정(startOnLoad 끔)은 파일 맨 위에서 이미 함
-      await PF.md.initMermaid();                                         // ELK 레이아웃 등록(md-blocks.js)
+      const nodes = [...doc.querySelectorAll('.mermaid')];
+      elk = await PF.md.initMermaid();                                   // ELK 레이아웃 등록(md-blocks.js) → 'ok' | 'fallback'
+      if (elk === 'fallback') nodes.forEach((n) => { n.textContent = PF.md.withoutElk(n.textContent); });
       try {
-        const nodes = [...doc.querySelectorAll('.mermaid')];
         const own = nodes.filter((n) => PF.md.elkOf(n.textContent));     // 자기 ELK 설정이 있는 다이어그램은 따로(md-blocks.js withElk)
         const rest = nodes.filter((n) => !own.includes(n));
         if (rest.length) await mermaid.run({ nodes: rest });
@@ -239,10 +241,8 @@
       svg.dataset.naturalWidth = String(natural);
       svg.setAttribute('role', 'img');
       svg.setAttribute('aria-label', fig.dataset.label);
-      svg.querySelectorAll('a[href], a[*|href]').forEach((a) => {           // Mermaid click 링크에도 같은 분류
-        const h = a.getAttribute('href') || a.getAttribute('xlink:href') || '';
-        if (/^https?:/i.test(h)) { a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener'); }
-      });
+      PF.md.svgLinks(svg);
+      PF.md.noteInk(svg);
     });
 
     // ⑧ 코드 하이라이트 + 접근성 (다이어그램 원문 pre는 제외)
@@ -311,23 +311,7 @@
     const pres = [...doc.querySelectorAll('pre')].filter((x) => !x.closest('.mmd-src'));
     pres.forEach((pre) => { fade(pre); pre.addEventListener('scroll', () => fade(pre), { passive: true }); });
     addEventListener('resize', () => pres.forEach(fade));
-  }
-
-  function classifyMdLink(a, isRelative, decode) {
-    const h = a.getAttribute('href') || '';
-    if (/^mailto:/i.test(h)) return;                                  // 메일: target 없음
-    if (h.startsWith('#')) return;                                    // 같은 문서 안: 같은 탭
-    if (/^https?:/i.test(h) || /^[a-z][a-z0-9+.-]*:/i.test(h)) return markNewTab(a);   // 외부
-    if (h.startsWith('/')) return markNewTab(a);
-    if (!isRelative(h)) return;
-    const k = h.indexOf('#');
-    const path = decode(k < 0 ? h : h.slice(0, k)).replace(/^\.\//, '');
-    const frag = k < 0 ? '' : h.slice(k);
-    if (!path || path === p.doc) { a.setAttribute('href', frag || '#top'); return; }      // 자기 문서: 같은 문서 안 앵커
-    const other = /^\.\.\/([^/]+)\/[^/]+\.md$/i.exec(path);
-    if (other) { a.setAttribute('href', `${PF.docUrl(other[1])}${frag}`); return markNewTab(a); }   // 다른 프로젝트의 문서 → 그 상세 문서
-    a.setAttribute('href', srcPath(path) + frag);                      // 그 밖의 상대 파일: 원문 파일
-    markNewTab(a);
+    document.fonts?.addEventListener('loadingdone', () => pres.forEach(fade));   // 코드 글꼴이 늦게 오면 줄 폭이 달라짐
   }
 
   function trackSection(list) {
